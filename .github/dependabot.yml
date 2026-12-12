@@ -1,0 +1,19 @@
+# Weekly update PRs for npm packages (the whole pnpm workspace) and the
+# GitHub Actions used in workflows. Each Dependabot PR is checked by ci.yml.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

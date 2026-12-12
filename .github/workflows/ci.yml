@@ -1,22 +1,31 @@
 name: CI
 
+# Build, lint and test every pull request (including Dependabot's) and every
+# push to master, so a broken build is caught before it lands.
 on:
   push:
     branches: [master]
   pull_request:
-    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: pnpm
@@ -26,7 +35,8 @@ jobs:
       - name: Generate Prisma client
         run: pnpm --filter server exec prisma generate
 
-      - name: Build (shared -> server -> client)
+      # Builds shared -> server -> client; tsc runs in each, so a type error fails the check.
+      - name: Build
         run: pnpm build
 
       - name: Lint client
