@@ -11,7 +11,7 @@
     "prisma:studio": "pnpm --filter server prisma studio"
   },
   "devDependencies": {
-    "concurrently": "^9.0.0",
+    "concurrently": "^10.1.0",
     "kill-port": "^2.0.1"
   }
 }
