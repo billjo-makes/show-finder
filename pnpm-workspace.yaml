@@ -9,3 +9,7 @@ allowBuilds:
   better-sqlite3: true
   esbuild: true
   prisma: true
+# Force patched versions of transitive dependencies (Dependabot alerts).
+overrides:
+  '@prisma/config>effect': ^3.22.1
+  qs: ^6.16.1
