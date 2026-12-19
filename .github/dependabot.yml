@@ -7,6 +7,14 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # react and react-dom must be the exact same version, so update them
+      # (and their types) in one PR or CI fails on a version mismatch.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
       dev-dependencies:
         dependency-type: development
 
