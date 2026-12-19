@@ -1,0 +1,46 @@
+name: Dependabot auto-merge
+
+# Approves Dependabot's patch and minor updates and turns on auto-merge, so
+# each one merges by itself once the required checks (CI) pass. Major
+# updates are left alone for a person to review.
+#
+# Needs these repo settings (see the PR that added this file):
+#   - Settings > General > Pull Requests > "Allow auto-merge"
+#   - Settings > Actions > General > Workflow permissions >
+#     "Allow GitHub Actions to create and approve pull requests"
+#   - The CI job "build-and-test" set as a required status check, so
+#     auto-merge waits for it instead of merging straight away.
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    # Only Dependabot's own PRs in this repo, never forks or other authors.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'billjo-makes/show-finder'
+    steps:
+      - name: Read Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # For a grouped PR, update-type is the biggest change in the group,
+      # so one major bump keeps the whole group for manual review.
+      - name: Approve and enable auto-merge (patch and minor only)
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
+        run: |
+          gh pr review --approve "$PR_URL" --body "Patch or minor Dependabot update: approved for auto-merge once CI passes."
+          gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Note major updates
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: echo "Major update to $DEPS, left for manual review."
+        env:
+          DEPS: ${{ steps.meta.outputs.dependency-names }}
