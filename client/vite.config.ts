@@ -6,5 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true, // listen on 0.0.0.0 so other devices on the LAN can connect
+    // Tailscale MagicDNS names: short machine name and full *.ts.net name
+    allowedHosts: ['billpc', '.ts.net'],
   },
 })
