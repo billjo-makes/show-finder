@@ -14,7 +14,7 @@
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@show-finder/shared": "workspace:*",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
