@@ -6,6 +6,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Prisma 8 drops `prisma generate` and needs a real migration, so skip its
+    # major versions until that's done. Patch and minor updates still come.
+    ignore:
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
     groups:
       # react and react-dom must be the exact same version, so update them
       # (and their types) in one PR or CI fails on a version mismatch.
